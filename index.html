@@ -69,15 +69,13 @@ select:disabled{background:#f3f1f6;color:#756e80}.ticket{display:block;font:700 
 <div id="app">설문을 여는 중입니다. 화면이 바뀌지 않으면 크롬이나 사파리에서 링크를 직접 열어 주세요.</div><div id="err" role="alert"></div>
 <div class="foot">경상남도교육청 창의인재과　·　현장 의견 조사</div></main>
 <script type="module">
+'use strict';
 import { q } from './config.js';
 import { submitSurvey } from './supabase.js';
-
-'use strict';
- 
 const $ = id => document.getElementById(id);
 const app = $('app'), err = $('err');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const storageKey = 'gne-edutech-2026-v10';
+const storageKey = 'gne-edutech-2026-supabase';
 let step = 1, busy = false;
 let d = {
   token: Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join(''),
@@ -120,7 +118,7 @@ function linkedFields() {
     selectField('subject', '담당 과목', q.subjects, hasSubject, hasSubject);
 }
 function changeField(el) {
-  d[el.id] = el.value;
+  d[el.id || el.name] = el.value;
   if (el.id === 'role' || el.id === 'org') {
     const rule = q.rules[d.role];
     if (!rule?.institutions.includes(d.org)) d.org = '';
@@ -143,7 +141,7 @@ function demographicFields() {
 }
 function profileScreen() {
   const days = q.days.map(day => '<label><input type="radio" name="day" required value="' + esc(day) +
-    '" onchange="d.day=this.value" ' + (day === d.day ? 'checked' : '') + '><span>' + esc(day) + '</span></label>').join('');
+    '" onchange="changeField(this)" ' + (day === d.day ? 'checked' : '') + '><span>' + esc(day) + '</span></label>').join('');
   screen(title(1,'개인정보 수집·이용 동의') +
     '<section><b>개인정보 수집·이용 안내</b><dl><dt>수집·이용 기관</dt><dd>경상남도교육청 창의인재과</dd>' +
     '<dt>수집 목적</dt><dd>참여자 특성별 에듀테크 도입 수요 분석 및 설문 참여 확인</dd>' +
@@ -286,26 +284,16 @@ function send() {
       timer = setTimeout(request, (rate ? 22000 : 1500 * 2**(attempts-1)) + Math.random()*1800);
     } else finish(null,reason.replace(/^(?:Exception: |Error: )|\[(?:WAIT|RATE)\] /g,''));
   }
-  function request() {
+  async function request() {
     if (!active) return;
     attempts++;
-    try {google.script.run.withSuccessHandler(r => finish(r)).withFailureHandler(fail).submitSurvey(payload);}
+    try {finish(await submitSurvey(payload));}
     catch (e) {fail(e);}
-  }
-  async function request() {
-   if (!active) return;
-   attempts++;
-   try {
-     const result =
-       await submitSurvey(payload);
-     finish(result);
-   }
-   catch(e) {
-     fail(e);
-   }
   }
   request();
 }
+// 인라인 이벤트에서 호출하는 함수만 연결합니다. 응답 데이터는 모듈 안에 둡니다.
+Object.assign(window, { advance, back, send, changeField, consent, setScore, toggleItem });
 const saved = remembered();
 if (saved?.receipt) receipt(saved.receipt);
 else if (saved?.pending) {
@@ -313,3 +301,4 @@ else if (saved?.pending) {
   retryScreen('제출 중이던 응답이 있습니다. 아래 버튼을 누르면 저장 여부를 확인합니다.');
 } else render();
 </script></body></html>
+
