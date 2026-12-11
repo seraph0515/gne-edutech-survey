@@ -157,5 +157,6 @@ q.rules = {
   }
 
 };
+window.q = q;
 
 console.log("config loaded", q);
