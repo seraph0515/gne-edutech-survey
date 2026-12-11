@@ -2,13 +2,15 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Supabase 연결 테스트</title>
+<title>Supabase 저장 테스트</title>
 </head>
 <body>
 
-<h1>Supabase 연결 테스트</h1>
+<h1>Supabase 저장 테스트</h1>
 
-<button id="btn">확인번호 발급</button>
+<button id="btn">
+저장 테스트
+</button>
 
 <div id="result"></div>
 
@@ -29,15 +31,61 @@ document
   const result =
     document.getElementById('result')
 
-  const { data, error } =
+  result.innerHTML = '저장중...'
+
+  const receipt =
     await client.rpc('next_receipt')
 
-  if (error) {
-    result.innerText =
-      JSON.stringify(error)
+  if (receipt.error) {
+
+    result.innerHTML =
+      JSON.stringify(receipt.error)
+
+    return
+  }
+
+  const receiptNo =
+    receipt.data
+
+  const response =
+    await client
+    .from('survey_responses')
+    .insert({
+
+      receipt_no: receiptNo,
+
+      token: crypto.randomUUID(),
+
+      agree: true,
+
+      day: '12.14(월)',
+
+      role: '교사',
+
+      org: '중학교',
+
+      subject: '수학',
+
+      age: '40대',
+
+      career: '15년 이상~20년 미만',
+
+      event_score1: 5,
+
+      event_score2: 5
+
+    })
+
+  if (response.error) {
+
+    result.innerHTML =
+      JSON.stringify(response.error)
+
   } else {
-    result.innerText =
-      '발급번호 : ' + data
+
+    result.innerHTML =
+      '저장 성공! 번호 : ' + receiptNo
+
   }
 
 })
