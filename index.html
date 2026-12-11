@@ -17,21 +17,29 @@
 import { createClient }
 from 'https://esm.sh/@supabase/supabase-js@2'
 
-const supabase = createClient(
+const client = createClient(
   'https://spswjbzgforpdtyglmgo.supabase.co',
   'sb_publishable_10WMdVxTXgxscH030ctdLg_-KxLHCku'
 )
 
-document.getElementById('btn')
+document
+.getElementById('btn')
 .addEventListener('click', async () => {
 
-  const { data, error } =
-    await supabase.rpc('next_receipt')
+  const result =
+    document.getElementById('result')
 
-  document.getElementById('result').innerHTML =
-    error
-      ? JSON.stringify(error)
-      : '발급번호 : ' + data
+  const { data, error } =
+    await client.rpc('next_receipt')
+
+  if (error) {
+    result.innerText =
+      JSON.stringify(error)
+  } else {
+    result.innerText =
+      '발급번호 : ' + data
+  }
+
 })
 
 </script>
