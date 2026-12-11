@@ -8,29 +8,31 @@
 
 <h1>Supabase 연결 테스트</h1>
 
-<button onclick="test()">확인번호 발급</button>
+<button id="btn">확인번호 발급</button>
 
 <div id="result"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
 
-<script>
+import { createClient }
+from 'https://esm.sh/@supabase/supabase-js@2'
 
-const supabase = window.supabase.createClient(
+const supabase = createClient(
   'https://spswjbzgforpdtyglmgo.supabase.co',
   'sb_publishable_10WMdVxTXgxscH030ctdLg_-KxLHCku'
-);
+)
 
-async function test() {
+document.getElementById('btn')
+.addEventListener('click', async () => {
 
   const { data, error } =
-    await supabase.rpc('next_receipt');
+    await supabase.rpc('next_receipt')
 
   document.getElementById('result').innerHTML =
     error
       ? JSON.stringify(error)
-      : '발급번호 : ' + data;
-}
+      : '발급번호 : ' + data
+})
 
 </script>
 
