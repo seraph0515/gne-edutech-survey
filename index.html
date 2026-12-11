@@ -1,96 +1,315 @@
-<!DOCTYPE html>
-<html>
-<head>
+<!doctype html>
+<html lang="ko"><head>
 <meta charset="utf-8">
-<title>Supabase 저장 테스트</title>
-</head>
-<body>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 경남 에듀테크 시연 설명회 | 현장 설문</title>
+<style>
+:root{--ink:#201b39;--purple:#5934ab;--line:#dfd9ee;--muted:#645f7a;--tint:#f3efff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#eee9fc,#f8f7fc 600px);color:var(--ink);font:16px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;min-height:100vh}
+main{width:min(100%,720px);padding:18px 14px 48px;margin:auto}
+header{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 96% 110%,#b3259a,transparent 60%),linear-gradient(124deg,#10194a,#362085 67%,#5522a3);border-radius:21px;color:white;padding:24px 26px;box-shadow:0 6px 18px #2b166815}
+header:before{content:"";position:absolute;width:300px;aspect-ratio:1;right:-84px;top:-56px;transform:rotate(-17deg);background:radial-gradient(circle,#ffecff88 1.1px,transparent 1.5px) 0 0/10px 10px;mask-image:radial-gradient(#000 20%,transparent 69%);z-index:-1}
+header:after{position:absolute;content:"";bottom:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#f36bd5,#7842cc,#fd95c5)}
+header small{color:#dfd5ff;font-size:12px;letter-spacing:.2px;font-weight:700}h1{line-height:1.25;font-size:clamp(24px,5vw,35px);letter-spacing:-1.3px;margin:12px 0}h1 span{color:#ffb5ba}header div{font-size:13px;color:#faf6ff}header div span{display:inline-block}
+h2{font-size:21px;line-height:1.4;margin:16px 0 8px;letter-spacing:-.6px}h2 small{font-size:14px;color:var(--purple);font-variant-numeric:tabular-nums}
+.track{height:5px;display:flex;gap:6px;margin:0 0 20px}.track i{flex:1;border-radius:9px;background:#dfd9ef}.track .past{background:#8663cc}.track .here{background:linear-gradient(90deg,#6132bb,#c52f93)}
+section,fieldset{margin:12px 0;padding:20px;background:white;border:1px solid #e4dff2;box-shadow:0 3px 12px #31106405;border-radius:17px;min-width:0}
+p{color:var(--muted);margin:8px 0 14px}b,.win{color:var(--purple)}
+button,input,select,textarea{font:inherit;background:white;color:var(--ink);border:1px solid #cfc8e2;border-radius:11px;padding:12px;width:100%;min-width:0;accent-color:var(--purple)}
+button{cursor:pointer;font-weight:700;min-height:49px}button:hover{border-color:var(--purple)}.primary{background:linear-gradient(115deg,#492398,#773bc7);color:white;border:0;box-shadow:0 4px 10px #45288c22}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.scale input:focus-visible+span,.date input:focus-visible+span{outline:3px solid #ba8cf3;outline-offset:2px}
+label{display:block;font-weight:600;margin-top:15px}label:first-child{margin-top:0}#linked{padding-top:15px}input,select,textarea{margin-top:6px;font-weight:400}textarea{resize:vertical;min-height:90px}
+.hint,.foot{font-size:14px;color:var(--muted)}.foot{text-align:center;margin:24px 0 0;font-size:13px}
+dl{margin:10px 0 14px;display:grid;grid-template-columns:auto 1fr;gap:9px 15px;font-size:15px}dt{font-weight:650}dd{margin:0;color:#514967}
+.row{display:flex;align-items:center;gap:12px;cursor:pointer;border-top:1px solid #ece8f5;padding:14px 0;margin:0;line-height:1.45}
+.row input{margin:0;width:21px;height:21px;flex:none}.row em{font-style:normal;display:block;color:var(--muted);font-weight:400;margin-top:3px;font-size:14px}.row input:checked+span{color:var(--purple)}
+.agree{border:1px solid #ded3f4;background:#f7f4ff;border-radius:12px;padding:15px}.agree:has(:checked){border-color:#7446c4}
+.nav,.date{display:flex;gap:10px}.nav{margin-top:16px}.nav button:first-child{width:32%}
+fieldset>div:first-child{font-weight:650}.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.scale label,.date label{position:relative;flex:1;cursor:pointer;margin:0;min-width:0}
+.scale input,.date input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.scale span,.date span{display:grid;justify-items:center;align-content:center;border:1px solid var(--line);border-radius:12px;height:79px;font-size:14px;text-align:center;line-height:1.35;gap:4px}
+.scale span{height:100%;min-height:79px;grid-template-rows:1.5rem auto;align-content:start;align-items:start;padding:9px 2px;row-gap:4px}
+.scale strong{font-size:19px;line-height:1.5rem;font-variant-numeric:tabular-nums}.scale i{font-style:normal;font-weight:500}.scale input:checked+span,.date input:checked+span{color:white;background:#5d35ad;border-color:#5d35ad}
+.date{margin:9px 0 18px}.date span{height:49px;font-size:16px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.jump button{font-size:14px;width:auto;min-height:42px;padding:7px 10px;background:var(--tint);color:#49258d;border:1px solid #e0d8f5}
+h3{font-size:16px;background:#f1ebff;border-left:4px solid #8256d4;border-radius:3px 9px 9px 3px;color:#482088;padding:11px 12px;margin:16px 0 0;scroll-margin-top:75px}
+.dock{margin-top:16px;padding:12px 0 0;border-top:1px solid #e9e3f6}.dock .nav{margin:0}
+.selectionTools{position:fixed;inset:auto 0 0;z-index:4;width:min(100%,720px);margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);
+  color:var(--purple);font-size:14px;font-weight:700}
+main:has(.selectionTools){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main:has(.selectionTools) #err{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.scrollTools{display:flex;gap:6px}
+.scrollTools button{width:auto;min-height:44px;font-size:14px;padding:5px 9px;color:var(--purple)}
+#err{background:#fff0f4;color:#962040;border:1px solid #f2c4d0;position:sticky;bottom:8px;border-radius:12px;z-index:5;padding:12px}#err:empty{display:none}
+.center{text-align:center}
+@media(max-width:490px){main{padding:10px 10px 34px}section,fieldset{padding:15px}header{padding:19px}header div{font-size:12px}.scale{gap:4px}.scale span{font-size:12px}dl{font-size:14px;gap:8px 11px}h2{font-size:20px}}
 
-<h1>Supabase 저장 테스트</h1>
+.finish button:first-child{width:24%;padding:8px}
+.finish .primary{font-size:18px;line-height:1.35;padding:13px 6px}
+.finish small{display:block;font-size:12px;font-weight:500;letter-spacing:-.4px;margin-top:4px;text-wrap:balance;color:#fff}
 
-<button id="btn">
-저장 테스트
-</button>
 
-<div id="result"></div>
-
+#saving{position:fixed;inset:0;z-index:1000;background:rgba(27,14,58,.52);display:grid;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+#saving>div{width:min(360px,100%);padding:30px 16px;background:white;border-radius:22px;text-align:center;box-shadow:0 18px 50px #21064c44}
+#saving strong{display:block;font-size:18px;color:#39206d}
+#saving p{font-size:14px;margin:10px 0 0}
+.spinner{margin:0 auto 17px;width:42px;height:42px;border:4px solid #eae2ff;border-top-color:#6726b6;border-right-color:#c8349f;border-radius:50%;animation:spin8 .85s linear infinite}
+@keyframes spin8{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+#demographics:not(:empty){padding-top:22px}.selectionQuestion{font-weight:650;color:var(--ink)}
+#firstNext:disabled,#submitButton:disabled{background:#e5e0ee;color:#625a71;cursor:not-allowed;box-shadow:none}
+select:disabled{background:#f3f1f6;color:#756e80}.ticket{display:block;font:700 clamp(27px,7vw,40px)/1.4 ui-monospace,monospace;color:var(--purple);letter-spacing:2px}.row strong{font-weight:750}.row em{font-weight:400}.receipt{padding:30px 20px}.receipt dt{margin-top:16px}.receipt dd{margin:4px 0 15px}.receipt dl{display:block}.choiceGrid{display:grid;gap:12px}.choiceGrid label{margin-top:0}</style></head>
+<body><main>
+<header><small>아이(AI)의 미래를 여는 경남교육</small>
+<h1>2026 경남<br><span>에듀테크 시연</span> 설명회</h1>
+<div><span>12. 14.(월) ~ 15.(화)　10:00 ~ 17:00</span><br>창원컨벤션센터 제3전시장</div></header>
+<div id="app">설문을 여는 중입니다. 화면이 바뀌지 않으면 크롬이나 사파리에서 링크를 직접 열어 주세요.</div><div id="err" role="alert"></div>
+<div class="foot">경상남도교육청 창의인재과　·　현장 의견 조사</div></main>
 <script type="module">
+import { q } from './config.js';
+import { submitSurvey } from './supabase.js';
 
-import { createClient }
-from 'https://esm.sh/@supabase/supabase-js@2'
+'use strict';
+ 
+const $ = id => document.getElementById(id);
+const app = $('app'), err = $('err');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const storageKey = 'gne-edutech-2026-v10';
+let step = 1, busy = false;
+let d = {
+  token: Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join(''),
+  agree:false, until:q.until, age:'', career:'', day:'', role:'', org:'', subject:'',
+  event:Array(q.event.length).fill(null), selected:[]
+};
 
-const client = createClient(
-  'https://spswjbzgforpdtyglmgo.supabase.co',
-  'sb_publishable_10WMdVxTXgxscH030ctdLg_-KxLHCku'
-)
-
-document
-.getElementById('btn')
-.addEventListener('click', async () => {
-
-  const result =
-    document.getElementById('result')
-
-  result.innerHTML = '저장중...'
-
-  const receipt =
-    await client.rpc('next_receipt')
-
-  if (receipt.error) {
-
-    result.innerHTML =
-      JSON.stringify(receipt.error)
-
-    return
+function remember(value) {
+  try {sessionStorage.setItem(storageKey, JSON.stringify(value));} catch (_) {}
+}
+function remembered() {
+  try {return JSON.parse(sessionStorage.getItem(storageKey));} catch (_) {return null;}
+}
+function screen(html) {
+  err.textContent = '';
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+function title(n, text) {
+  const bars = [1,2,3].map(i => '<i class="' + (i < n ? 'past' : i === n ? 'here' : '') + '"></i>').join('');
+  return '<h2><small>' + n + ' / 3</small>　' + esc(text) + '</h2><div class="track" aria-hidden="true">' + bars + '</div>';
+}
+function nav(label, finish = false) {
+  return '<div class="nav' + (finish ? ' finish' : '') + '"><button type="button" onclick="back()">이전</button>' +
+    '<button type="button" class="primary" ' + (finish ? 'id="submitButton" disabled ' : '') + 'onclick="advance()">' + esc(label) +
+    (finish ? '<small>제출 후에는 응답을 수정할 수 없습니다</small>' : '') + '</button></div>';
+}
+function selectField(key, label, options, enabled, required) {
+  const prompt = enabled ? (required ? '선택해 주세요' : '선택 안 함') : '해당 없음';
+  return '<label>' + esc(label) + '<select id="' + key + '" onchange="changeField(this)" ' +
+    (enabled ? '' : 'disabled ') + (required && enabled ? 'required' : '') + '><option value="">' +
+    esc(prompt) + '</option>' + options.map(v => '<option value="' + esc(v) + '" ' +
+    (d[key] === v ? 'selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>';
+}
+function linkedFields() {
+  const rule = q.rules[d.role];
+  const hasSubject = !!rule && (rule.subjectAt || []).includes(d.org);
+  return selectField('org', '근무 기관' + (rule?.institutions.length && !rule.required ? ' (선택)' : ''),
+    rule?.institutions || [], !!rule?.institutions.length, !!rule?.required) +
+    selectField('subject', '담당 과목', q.subjects, hasSubject, hasSubject);
+}
+function changeField(el) {
+  d[el.id] = el.value;
+  if (el.id === 'role' || el.id === 'org') {
+    const rule = q.rules[d.role];
+    if (!rule?.institutions.includes(d.org)) d.org = '';
+    if (!(rule?.subjectAt || []).includes(d.org)) d.subject = '';
+    $('linked').innerHTML = linkedFields();
+    if (el.id === 'org') $('org').focus({preventScroll:true});
   }
-
-  const receiptNo =
-    receipt.data
-
-  const response =
-    await client
-    .from('survey_responses')
-    .insert({
-
-      receipt_no: receiptNo,
-
-      token: crypto.randomUUID(),
-
-      agree: true,
-
-      day: '12.14(월)',
-
-      role: '교사',
-
-      org: '중학교',
-
-      subject: '수학',
-
-      age: '40대',
-
-      career: '15년 이상~20년 미만',
-
-      event_score1: 5,
-
-      event_score2: 5
-
-    })
-
-  if (response.error) {
-
-    result.innerHTML =
-      JSON.stringify(response.error)
-
-  } else {
-
-    result.innerHTML =
-      '저장 성공! 번호 : ' + receiptNo
-
+  err.textContent = '';
+}
+function consent(value) {
+  d.agree = value;
+  if (!value) {d.age = ''; d.career = '';}
+  $('demographics').innerHTML = demographicFields();
+  $('firstNext').disabled = !value;
+  err.textContent = '';
+}
+function demographicFields() {
+  if (!d.agree) return '';
+  return selectField('age','나이',q.ages,true,true) + selectField('career','근무 경력',q.careers,true,true);
+}
+function profileScreen() {
+  const days = q.days.map(day => '<label><input type="radio" name="day" required value="' + esc(day) +
+    '" onchange="d.day=this.value" ' + (day === d.day ? 'checked' : '') + '><span>' + esc(day) + '</span></label>').join('');
+  screen(title(1,'개인정보 수집·이용 동의') +
+    '<section><b>개인정보 수집·이용 안내</b><dl><dt>수집·이용 기관</dt><dd>경상남도교육청 창의인재과</dd>' +
+    '<dt>수집 목적</dt><dd>참여자 특성별 에듀테크 도입 수요 분석 및 설문 참여 확인</dd>' +
+    '<dt>수집 항목</dt><dd>나이대, 근무 경력 구간, 방문일, 참여자 구분, 근무 기관 유형, 해당하는 경우 담당 과목</dd>' +
+    '<dt>보유·이용 기간</dt><dd>설문 제출일부터 ' + esc(q.until) + '까지 보유 후 파기합니다.</dd></dl>' +
+    '<p class="hint">개인정보 수집·이용에 동의하지 않으면 설문에 참여할 수 없으며, 사은품을 받을 수 없습니다.</p>' +
+    '<label class="row agree"><input id="agree" type="checkbox" required onchange="consent(this.checked)" ' +
+    (d.agree ? 'checked' : '') + '><span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>' +
+    '<div id="demographics">' + demographicFields() + '</div></section><section><b>방문일</b><div class="date">' + days +
+    '</div>' + selectField('role','참여자 구분',q.roles,true,true) + '<div id="linked">' + linkedFields() + '</div></section>' +
+    '<button id="firstNext" class="primary" onclick="advance()" ' + (d.agree ? '' : 'disabled') + '>다음</button>');
+}
+function scales(questions, values) {
+  return questions.map((question,i) => {
+    const labels = i === 1 ? q.helpScale : q.scale;
+    const options = labels.map((label,j) => '<label><input type="radio" required name="r' + i +
+      '" value="' + (j+1) + '" onchange="setScore(' + i + ',this.value)" ' + (values[i] === j+1 ? 'checked' : '') +
+      '><span><strong>' + (j+1) + '</strong><i>' + esc(label) + '</i></span></label>').join('');
+    return '<fieldset><div id="q' + i + '"><b>' + (i+1) + '. </b>' + esc(question) +
+      '</div><div class="scale" role="radiogroup" aria-labelledby="q' + i + '">' + options + '</div></fieldset>';
+  }).join('');
+}
+function setScore(i, value) {
+  d.event[i] = Number(value);
+}
+function detailCategory(item) {
+  const show = ['정보','전과목','음악','영어','수학','독서','과학','사회정서','업무','하드웨어'];
+  return item.id <= 'S41' && show.includes(item.cat) ? ' · ' + esc(item.cat) : '';
+}
+function selectionScreen() {
+  const shortcuts = q.groups.map((group,i) => '<button onclick="document.getElementById(\'group' + i +
+    '\').scrollIntoView({block:\'start\'})">' + esc(group) + '</button>').join('');
+  const list = q.groups.map((group,i) => {
+    const items = q.items.filter(t => t.group === i);
+    const checks = items.map(t => '<label class="row"><input type="checkbox" value="' + esc(t.id) +
+      '" onchange="toggleItem(this)" ' + (d.selected.includes(t.id) ? 'checked' : '') +
+      '><span><strong>' + esc(t.s) + '</strong><em>' + esc(t.v) + detailCategory(t) + '</em></span></label>').join('');
+    return '<h3 id="group' + i + '">' + esc(group) + ' · ' + items.length + '개</h3>' + checks;
+  }).join('');
+  screen(title(3,'에듀테크 선택') +
+    '<section><p class="selectionQuestion">학교나 기관에서 도입하면 좋을 것 같은 에듀테크를 모두 선택해주세요.(복수 선택 가능)</p>' +
+    '<div class="jump">' + shortcuts + '</div>' +
+    list + '<div class="dock">' + nav('설문 제출',true) + '</div></section>' +
+    '<div class="selectionTools"><span id="total" role="status"></span>' +
+    '<div class="scrollTools" role="group" aria-label="페이지 이동">' +
+    '<button type="button" onclick="window.scrollTo(0,0)">↑ 맨 위</button>' +
+    '<button type="button" onclick="window.scrollTo(0,document.scrollingElement.scrollHeight)">↓ 맨 아래</button>' +
+    '</div></div>');
+  updateCount();
+}
+function updateCount() {
+  $('submitButton').disabled = d.selected.length === 0;
+  $('total').textContent = d.selected.length + '개 선택';
+}
+function toggleItem(el) {
+  if (el.checked && !d.selected.includes(el.value)) d.selected.push(el.value);
+  if (!el.checked) d.selected = d.selected.filter(id => id !== el.value);
+  updateCount();
+  err.textContent = '';
+}
+function render() {
+  if (step === 1) return profileScreen();
+  if (step === 2) return screen(title(2,'행사 전체 평가') + scales(q.event,d.event) + nav('다음'));
+  return selectionScreen();
+}
+function back() {
+  if (busy || step === 1) return;
+  step--;
+  render();
+}
+function advance() {
+  if (busy) return;
+  const bad = app.querySelector(':invalid');
+  if (bad) {
+    bad.scrollIntoView({block:'center'});
+    bad.focus({preventScroll:true});
+    err.textContent = '답하지 않은 항목을 확인해 주세요.';
+    return;
   }
-
-})
-
-</script>
-
-</body>
-</html>
+  if (step === 3 && !d.selected.length) {
+    err.textContent = '도입을 희망하는 에듀테크를 하나 이상 선택해 주세요.';
+    return;
+  }
+  if (step === 3) return send();
+  step++;
+  render();
+}
+function receipt(r) {
+  screen('<section class="center receipt"><h2>설문 제출이 완료되었습니다</h2>' +
+    '<p>사은품을 받으실 때 운영진에게 아래 번호를 알려 주세요.</p><dl><dt>참여 확인번호</dt>' +
+    '<dd><strong class="ticket">' + esc(r.code) + '</strong></dd><dt>제출시각</dt><dd>' +
+    esc(r.time) + '</dd></dl><p class="hint">소중한 의견 감사합니다.</p></section>');
+}
+function retryScreen(message) {
+  screen('<section class="center"><h2>제출 결과 확인</h2><p>' + esc(message) +
+    '</p><button type="button" class="primary" onclick="send()">같은 응답으로 다시 확인</button></section>');
+}
+function send() {
+  if (busy) return;
+  busy = true;
+  const payload = JSON.parse(JSON.stringify(d));
+  remember({pending:payload});
+  screen('<section class="center" role="status"><div class="spinner" aria-hidden="true"></div>' +
+    '<h2>설문을 저장하고 있습니다</h2><p id="status">완료 화면이 뜰 때까지 잠시만 기다려 주세요.</p></section>');
+  let attempts = 0, active = true, timer;
+  const deadline = setTimeout(() => finish(null,'저장 결과가 아직 확인되지 않았습니다.'), 125000);
+  function finish(r, message) {
+    if (!active) return;
+    active = false;
+    clearTimeout(timer);
+    clearTimeout(deadline);
+    busy = false;
+    if (r && typeof r.code === 'string' && typeof r.time === 'string') {
+      remember({receipt:r});
+      receipt(r);
+    } else retryScreen(message || '저장 결과를 확인해 주세요.');
+  }
+  function fail(e) {
+    if (!active) return;
+    const reason = String(e?.message || '연결이 지연되었습니다.');
+    if (reason.includes('[UPDATE]') && Array.isArray(d.reviews)) {
+      clearTimeout(timer);
+      clearTimeout(deadline);
+      active = false;
+      busy = false;
+      d.selected = d.reviews.map(r => r.id).filter(id => q.items.some(t => t.id === id));
+      delete d.reviews;
+      if (!q.careers.includes(d.career)) d.career = '';
+      if (!q.ages.includes(d.age)) d.age = '';
+      if (d.role === '일반') {d.org = ''; d.subject = '';}
+      remember(null);
+      step = 1;
+      render();
+      err.textContent = '설문이 3단계로 바뀌었습니다. 참여 정보를 확인하고 제출해 주세요.';
+      return;
+    }
+    const rate = reason.includes('[RATE]');
+    if (attempts < 4 && (rate || /\[WAIT\]|network|too many|temporarily unavailable/i.test(reason))) {
+      $('status').textContent = '접속이 많아 다시 시도합니다. 이 화면을 유지해 주세요. (' + attempts + '/3)';
+      timer = setTimeout(request, (rate ? 22000 : 1500 * 2**(attempts-1)) + Math.random()*1800);
+    } else finish(null,reason.replace(/^(?:Exception: |Error: )|\[(?:WAIT|RATE)\] /g,''));
+  }
+  function request() {
+    if (!active) return;
+    attempts++;
+    try {google.script.run.withSuccessHandler(r => finish(r)).withFailureHandler(fail).submitSurvey(payload);}
+    catch (e) {fail(e);}
+  }
+  async function request() {
+   if (!active) return;
+   attempts++;
+   try {
+     const result =
+       await submitSurvey(payload);
+     finish(result);
+   }
+   catch(e) {
+     fail(e);
+   }
+  }
+  request();
+}
+const saved = remembered();
+if (saved?.receipt) receipt(saved.receipt);
+else if (saved?.pending) {
+  d = saved.pending;
+  retryScreen('제출 중이던 응답이 있습니다. 아래 버튼을 누르면 저장 여부를 확인합니다.');
+} else render();
+</script></body></html>
