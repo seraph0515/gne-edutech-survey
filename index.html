@@ -35,7 +35,7 @@ fieldset>div:first-child{font-weight:650}.scale{display:grid;grid-template-colum
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.jump button{font-size:14px;width:auto;min-height:42px;padding:7px 10px;background:var(--tint);color:#49258d;border:1px solid #e0d8f5}
 h3{font-size:16px;background:#f1ebff;border-left:4px solid #8256d4;border-radius:3px 9px 9px 3px;color:#482088;padding:11px 12px;margin:16px 0 0;scroll-margin-top:75px}
 .feedback label{font-weight:650}
-.feedback label b{white-space:nowrap}
+.questionNote{color:var(--purple);font:inherit;white-space:nowrap}
 .feedback textarea{display:block;margin-top:12px;line-height:1.55;scroll-margin-bottom:90px;word-break:normal}
 .feedback textarea::placeholder{color:#716982}
 .selectionTools{position:fixed;inset:auto 0 0;z-index:4;width:min(100%,720px);margin-inline:auto;
@@ -175,9 +175,9 @@ function setScore(i, value) {
   d.event[i] = Number(value);
 }
 function feedbackField(key, question, rows, number) {
-  const prefix = number ? number + '. ' : '';
-  return '<section class="feedback"><label for="' + key + '"><b>' + prefix +
-    '(선택)</b> ' + esc(question) + '</label>' +
+  const prefix = number ? '<b>' + number + '.</b> ' : '';
+  return '<section class="feedback"><label for="' + key + '">' + prefix +
+    '<span class="questionNote">(선택)</span> ' + esc(question) + '</label>' +
     '<textarea id="' + key + '" rows="' + rows + '" placeholder="자유롭게 적어 주세요.">' +
     esc(d[key]) + '</textarea></section>';
 }
@@ -196,7 +196,7 @@ function selectionScreen() {
     return '<h3 id="group' + i + '">' + esc(group) + ' · ' + items.length + '개</h3>' + checks;
   }).join('');
   screen(title(3,'에듀테크 선택') +
-    '<section><p class="selectionQuestion"><b>1. </b>학교나 기관에서 도입하면 좋을 것 같은 에듀테크를 한 가지 이상 선택해 주세요. (복수 선택 가능)</p>' +
+    '<section><p class="selectionQuestion"><b>1.</b> <span class="questionNote">(복수 선택 가능)</span> 학교나 기관에서 도입하면 좋을 것 같은 에듀테크를 한 가지 이상 선택해 주세요.</p>' +
     '<div class="jump">' + shortcuts + '</div>' +
     list + '</section>' +
     feedbackField('suggested_vendors', '2027 경남 에듀테크 시연 설명회에서 만나고 싶은 업체나 서비스의 이름을 적어주세요.', 3, 2) +
