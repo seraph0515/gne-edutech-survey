@@ -34,7 +34,10 @@ fieldset>div:first-child{font-weight:650}.scale{display:grid;grid-template-colum
 .date{margin:9px 0 18px}.date span{height:49px;font-size:16px}
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.jump button{font-size:14px;width:auto;min-height:42px;padding:7px 10px;background:var(--tint);color:#49258d;border:1px solid #e0d8f5}
 h3{font-size:16px;background:#f1ebff;border-left:4px solid #8256d4;border-radius:3px 9px 9px 3px;color:#482088;padding:11px 12px;margin:16px 0 0;scroll-margin-top:75px}
-.dock{margin-top:16px;padding:12px 0 0;border-top:1px solid #e9e3f6}.dock .nav{margin:0}
+.feedback label{font-weight:650}
+.feedback .optional{font-size:14px;font-weight:500;color:var(--purple);white-space:nowrap}
+.feedback textarea{display:block;margin-top:12px;line-height:1.55;scroll-margin-bottom:90px;word-break:normal}
+.feedback textarea::placeholder{color:#716982}
 .selectionTools{position:fixed;inset:auto 0 0;z-index:4;width:min(100%,720px);margin-inline:auto;
   display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;
   padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);
@@ -60,7 +63,7 @@ main:has(.selectionTools) #err{bottom:calc(68px + env(safe-area-inset-bottom,0px
 @keyframes spin8{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
 #demographics:not(:empty){padding-top:22px}.selectionQuestion{font-weight:650;color:var(--ink)}
-#firstNext:disabled,#submitButton:disabled{background:#e5e0ee;color:#625a71;cursor:not-allowed;box-shadow:none}
+button.primary:disabled{background:#e5e0ee;color:#625a71;cursor:not-allowed;box-shadow:none}
 select:disabled{background:#f3f1f6;color:#756e80}.ticket{display:block;font:700 clamp(27px,7vw,40px)/1.4 ui-monospace,monospace;color:var(--purple);letter-spacing:2px}.row strong{font-weight:750}.row em{font-weight:400}.receipt{padding:30px 20px}.receipt dt{margin-top:16px}.receipt dd{margin:4px 0 15px}.receipt dl{display:block}.choiceGrid{display:grid;gap:12px}.choiceGrid label{margin-top:0}</style></head>
 <body><main>
 <header><small>아이(AI)의 미래를 여는 경남교육</small>
@@ -71,7 +74,7 @@ select:disabled{background:#f3f1f6;color:#756e80}.ticket{display:block;font:700 
 <script type="module">
 'use strict';
 import { q } from './config.js';
-import { submitSurvey } from './supabase.js';
+
 const $ = id => document.getElementById(id);
 const app = $('app'), err = $('err');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -79,8 +82,9 @@ const storageKey = 'gne-edutech-2026-supabase';
 let step = 1, busy = false;
 let d = {
   token: Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join(''),
-  agree:false, until:q.until, age:'', career:'', day:'', role:'', org:'', subject:'',
-  event:Array(q.event.length).fill(null), selected:[]
+  agree:false, until:q.until, career:'', day:'', role:'', org:'', subject:'',
+  event:Array(q.event.length).fill(null), selected:[],
+  event_feedback:'', suggested_vendors:'', policy_feedback:''
 };
 
 function remember(value) {
@@ -95,27 +99,30 @@ function screen(html) {
   window.scrollTo(0, 0);
 }
 function title(n, text) {
-  const bars = [1,2,3].map(i => '<i class="' + (i < n ? 'past' : i === n ? 'here' : '') + '"></i>').join('');
-  return '<h2><small>' + n + ' / 3</small>　' + esc(text) + '</h2><div class="track" aria-hidden="true">' + bars + '</div>';
+  const bars = [1,2,3,4].map(i => '<i class="' + (i < n ? 'past' : i === n ? 'here' : '') + '"></i>').join('');
+  return '<h2><small>' + n + ' / 4</small>　' + esc(text) + '</h2><div class="track" aria-hidden="true">' + bars + '</div>';
 }
 function nav(label, finish = false) {
-  return '<div class="nav' + (finish ? ' finish' : '') + '"><button type="button" onclick="back()">이전</button>' +
-    '<button type="button" class="primary" ' + (finish ? 'id="submitButton" disabled ' : '') + 'onclick="advance()">' + esc(label) +
+  return '<div class="nav' + (finish ? ' finish' : '') + '"><button type="button" data-action="back">이전</button>' +
+    '<button type="button" class="primary" ' + (finish ? 'id="submitButton" ' : '') + 'data-action="advance">' + esc(label) +
     (finish ? '<small>제출 후에는 응답을 수정할 수 없습니다</small>' : '') + '</button></div>';
 }
 function selectField(key, label, options, enabled, required) {
   const prompt = enabled ? (required ? '선택해 주세요' : '선택 안 함') : '해당 없음';
-  return '<label>' + esc(label) + '<select id="' + key + '" onchange="changeField(this)" ' +
+  return '<label>' + esc(label) + '<select id="' + key + '" ' +
     (enabled ? '' : 'disabled ') + (required && enabled ? 'required' : '') + '><option value="">' +
     esc(prompt) + '</option>' + options.map(v => '<option value="' + esc(v) + '" ' +
     (d[key] === v ? 'selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>';
 }
+function subjectField() {
+  const enabled = (q.rules[d.role]?.subjectAt || []).includes(d.org);
+  return selectField('subject', '담당 과목', q.subjects, enabled, enabled);
+}
 function linkedFields() {
   const rule = q.rules[d.role];
-  const hasSubject = !!rule && (rule.subjectAt || []).includes(d.org);
   return selectField('org', '근무 기관' + (rule?.institutions.length && !rule.required ? ' (선택)' : ''),
     rule?.institutions || [], !!rule?.institutions.length, !!rule?.required) +
-    selectField('subject', '담당 과목', q.subjects, hasSubject, hasSubject);
+    subjectField();
 }
 function changeField(el) {
   d[el.id || el.name] = el.value;
@@ -123,42 +130,42 @@ function changeField(el) {
     const rule = q.rules[d.role];
     if (!rule?.institutions.includes(d.org)) d.org = '';
     if (!(rule?.subjectAt || []).includes(d.org)) d.subject = '';
-    $('linked').innerHTML = linkedFields();
-    if (el.id === 'org') $('org').focus({preventScroll:true});
+    if (el.id === 'role') $('linked').innerHTML = linkedFields();
+    else $('subject').closest('label').outerHTML = subjectField();
   }
   err.textContent = '';
 }
 function consent(value) {
   d.agree = value;
-  if (!value) {d.age = ''; d.career = '';}
+  if (!value) d.career = '';
   $('demographics').innerHTML = demographicFields();
   $('firstNext').disabled = !value;
   err.textContent = '';
 }
 function demographicFields() {
   if (!d.agree) return '';
-  return selectField('age','나이',q.ages,true,true) + selectField('career','근무 경력',q.careers,true,true);
+  return selectField('career','근무 경력',q.careers,true,true);
 }
 function profileScreen() {
   const days = q.days.map(day => '<label><input type="radio" name="day" required value="' + esc(day) +
-    '" onchange="changeField(this)" ' + (day === d.day ? 'checked' : '') + '><span>' + esc(day) + '</span></label>').join('');
+    '" ' + (day === d.day ? 'checked' : '') + '><span>' + esc(day) + '</span></label>').join('');
   screen(title(1,'개인정보 수집·이용 동의') +
     '<section><b>개인정보 수집·이용 안내</b><dl><dt>수집·이용 기관</dt><dd>경상남도교육청 창의인재과</dd>' +
-    '<dt>수집 목적</dt><dd>참여자 특성별 에듀테크 도입 수요 분석 및 설문 참여 확인</dd>' +
-    '<dt>수집 항목</dt><dd>나이대, 근무 경력 구간, 방문일, 참여자 구분, 근무 기관 유형, 해당하는 경우 담당 과목</dd>' +
+    '<dt>수집 목적</dt><dd>에듀테크 도입 수요 분석, 행사 개선, AI·디지털 교육 정책에 대한 의견 수렴 및 설문 참여 확인</dd>' +
+    '<dt>수집 항목</dt><dd>근무 경력 구간, 방문일, 참여자 구분, 근무 기관 유형, 해당하는 경우 담당 과목, 행사 평가, 선택한 에듀테크, 선택 입력한 의견</dd>' +
     '<dt>보유·이용 기간</dt><dd>설문 제출일부터 ' + esc(q.until) + '까지 보유 후 파기합니다.</dd></dl>' +
     '<p class="hint">개인정보 수집·이용에 동의하지 않으면 설문에 참여할 수 없으며, 사은품을 받을 수 없습니다.</p>' +
-    '<label class="row agree"><input id="agree" type="checkbox" required onchange="consent(this.checked)" ' +
+    '<label class="row agree"><input id="agree" type="checkbox" required ' +
     (d.agree ? 'checked' : '') + '><span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>' +
     '<div id="demographics">' + demographicFields() + '</div></section><section><b>방문일</b><div class="date">' + days +
     '</div>' + selectField('role','참여자 구분',q.roles,true,true) + '<div id="linked">' + linkedFields() + '</div></section>' +
-    '<button id="firstNext" class="primary" onclick="advance()" ' + (d.agree ? '' : 'disabled') + '>다음</button>');
+    '<button id="firstNext" class="primary" data-action="advance" ' + (d.agree ? '' : 'disabled') + '>다음</button>');
 }
 function scales(questions, values) {
   return questions.map((question,i) => {
     const labels = i === 1 ? q.helpScale : q.scale;
     const options = labels.map((label,j) => '<label><input type="radio" required name="r' + i +
-      '" value="' + (j+1) + '" onchange="setScore(' + i + ',this.value)" ' + (values[i] === j+1 ? 'checked' : '') +
+      '" value="' + (j+1) + '" data-score="' + i + '" ' + (values[i] === j+1 ? 'checked' : '') +
       '><span><strong>' + (j+1) + '</strong><i>' + esc(label) + '</i></span></label>').join('');
     return '<fieldset><div id="q' + i + '"><b>' + (i+1) + '. </b>' + esc(question) +
       '</div><div class="scale" role="radiogroup" aria-labelledby="q' + i + '">' + options + '</div></fieldset>';
@@ -167,33 +174,41 @@ function scales(questions, values) {
 function setScore(i, value) {
   d.event[i] = Number(value);
 }
+function feedbackField(key, question, rows = 4) {
+  return '<section class="feedback"><label for="' + key + '">' + question +
+    ' <span class="optional">(선택)</span></label>' +
+    '<textarea id="' + key + '" rows="' + rows + '" placeholder="자유롭게 적어 주세요.">' +
+    esc(d[key]) + '</textarea></section>';
+}
 function detailCategory(item) {
   const show = ['정보','전과목','음악','영어','수학','독서','과학','사회정서','업무','하드웨어'];
   return item.id <= 'S41' && show.includes(item.cat) ? ' · ' + esc(item.cat) : '';
 }
 function selectionScreen() {
-  const shortcuts = q.groups.map((group,i) => '<button onclick="document.getElementById(\'group' + i +
-    '\').scrollIntoView({block:\'start\'})">' + esc(group) + '</button>').join('');
+  const shortcuts = q.groups.map((group,i) => '<button type="button" data-group="' + i +
+    '">' + esc(group) + '</button>').join('');
   const list = q.groups.map((group,i) => {
     const items = q.items.filter(t => t.group === i);
     const checks = items.map(t => '<label class="row"><input type="checkbox" value="' + esc(t.id) +
-      '" onchange="toggleItem(this)" ' + (d.selected.includes(t.id) ? 'checked' : '') +
+      '" ' + (d.selected.includes(t.id) ? 'checked' : '') +
       '><span><strong>' + esc(t.s) + '</strong><em>' + esc(t.v) + detailCategory(t) + '</em></span></label>').join('');
     return '<h3 id="group' + i + '">' + esc(group) + ' · ' + items.length + '개</h3>' + checks;
   }).join('');
   screen(title(3,'에듀테크 선택') +
-    '<section><p class="selectionQuestion">학교나 기관에서 도입하면 좋을 것 같은 에듀테크를 모두 선택해주세요.(복수 선택 가능)</p>' +
+    '<section><p class="selectionQuestion">학교나 기관에서 도입하면 좋을 것 같은 에듀테크를 한 가지 이상 선택해 주세요. (복수 선택 가능)</p>' +
     '<div class="jump">' + shortcuts + '</div>' +
-    list + '<div class="dock">' + nav('설문 제출',true) + '</div></section>' +
+    list + '</section>' +
+    feedbackField('suggested_vendors', '다음 시연 설명회에서 만나 보고 싶은 에듀테크 업체가 있다면 업체명을 적어 주세요.', 3) +
+    nav('다음') +
     '<div class="selectionTools"><span id="total" role="status"></span>' +
     '<div class="scrollTools" role="group" aria-label="페이지 이동">' +
-    '<button type="button" onclick="window.scrollTo(0,0)">↑ 맨 위</button>' +
-    '<button type="button" onclick="window.scrollTo(0,document.scrollingElement.scrollHeight)">↓ 맨 아래</button>' +
+    '<button type="button" data-action="top">↑ 맨 위</button>' +
+    '<button type="button" data-action="bottom">↓ 맨 아래</button>' +
     '</div></div>');
   updateCount();
 }
 function updateCount() {
-  $('submitButton').disabled = d.selected.length === 0;
+  app.querySelector('[data-action="advance"]').disabled = d.selected.length === 0;
   $('total').textContent = d.selected.length + '개 선택';
 }
 function toggleItem(el) {
@@ -204,8 +219,15 @@ function toggleItem(el) {
 }
 function render() {
   if (step === 1) return profileScreen();
-  if (step === 2) return screen(title(2,'행사 전체 평가') + scales(q.event,d.event) + nav('다음'));
-  return selectionScreen();
+  if (step === 2) {
+    return screen(title(2,'행사 전체 평가') + scales(q.event,d.event) +
+      feedbackField('event_feedback', '<b>3. </b>이번 시연 설명회에서 좋았던 점이나 개선할 점이 있다면 적어 주세요.') +
+      nav('다음'));
+  }
+  if (step === 3) return selectionScreen();
+  screen(title(4,'AI·디지털 교육 정책에 대한 의견') +
+    feedbackField('policy_feedback', '경상남도교육청의 AI·디지털 교육 정책에 대해 전하고 싶은 의견이나 바라는 점을 자유롭게 적어 주세요.', 6) +
+    nav('설문 제출', true));
 }
 function back() {
   if (busy || step === 1) return;
@@ -214,18 +236,20 @@ function back() {
 }
 function advance() {
   if (busy) return;
-  const bad = app.querySelector(':invalid');
+  const bad = app.querySelector('input:invalid, select:invalid');
   if (bad) {
     bad.scrollIntoView({block:'center'});
     bad.focus({preventScroll:true});
-    err.textContent = '답하지 않은 항목을 확인해 주세요.';
+    const fieldNames = {career:'근무 경력', role:'참여자 구분',
+      org:'근무 기관', subject:'담당 과목', day:'방문일', r0:'행사 평가 1번', r1:'행사 평가 2번'};
+    err.textContent = (fieldNames[bad.id || bad.name] || '필수 항목') + ' 항목을 선택해 주세요.';
     return;
   }
   if (step === 3 && !d.selected.length) {
     err.textContent = '도입을 희망하는 에듀테크를 하나 이상 선택해 주세요.';
     return;
   }
-  if (step === 3) return send();
+  if (step === 4) return send();
   step++;
   render();
 }
@@ -237,7 +261,7 @@ function receipt(r) {
 }
 function retryScreen(message) {
   screen('<section class="center"><h2>제출 결과 확인</h2><p>' + esc(message) +
-    '</p><button type="button" class="primary" onclick="send()">같은 응답으로 다시 확인</button></section>');
+    '</p><button type="button" class="primary" data-action="send">같은 응답으로 다시 확인</button></section>');
 }
 function send() {
   if (busy) return;
@@ -270,12 +294,11 @@ function send() {
       d.selected = d.reviews.map(r => r.id).filter(id => q.items.some(t => t.id === id));
       delete d.reviews;
       if (!q.careers.includes(d.career)) d.career = '';
-      if (!q.ages.includes(d.age)) d.age = '';
       if (d.role === '일반') {d.org = ''; d.subject = '';}
       remember(null);
       step = 1;
       render();
-      err.textContent = '설문이 3단계로 바뀌었습니다. 참여 정보를 확인하고 제출해 주세요.';
+      err.textContent = '설문이 4단계로 바뀌었습니다. 참여 정보를 확인하고 제출해 주세요.';
       return;
     }
     const rate = reason.includes('[RATE]');
@@ -287,17 +310,53 @@ function send() {
   async function request() {
     if (!active) return;
     attempts++;
-    try {finish(await submitSurvey(payload));}
+    try {
+      const { submitSurvey } = await import('./supabase.js');
+      finish(await submitSurvey(payload));
+    }
     catch (e) {fail(e);}
   }
   request();
 }
-// 인라인 이벤트에서 호출하는 함수만 연결합니다. 응답 데이터는 모듈 안에 둡니다.
-Object.assign(window, { advance, back, send, changeField, consent, setScore, toggleItem });
+// 화면을 다시 그려도 유지되는 상위 요소에서 입력과 버튼을 처리합니다.
+function updateProfileInput(el) {
+  if (el.id === 'agree') {
+    if (d.agree !== el.checked) consent(el.checked);
+  } else if (el.matches('select, input[name="day"]:checked')) {
+    if (d[el.id || el.name] !== el.value) changeField(el);
+  }
+}
+app.addEventListener('input', event => {
+  if (step === 1) updateProfileInput(event.target);
+  else if (event.target.matches('textarea')) d[event.target.id] = event.target.value;
+});
+app.addEventListener('change', event => {
+  const el = event.target;
+  if (step === 1) updateProfileInput(el);
+  else if (el.hasAttribute('data-score')) setScore(Number(el.dataset.score), el.value);
+  else if (step === 3 && el.matches('input[type="checkbox"]')) toggleItem(el);
+});
+app.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  if (button.hasAttribute('data-group')) {
+    $('group' + button.dataset.group).scrollIntoView({block:'start'});
+    return;
+  }
+  switch (button.dataset.action) {
+    case 'advance': advance(); break;
+    case 'back': back(); break;
+    case 'send': send(); break;
+    case 'top': window.scrollTo(0, 0); break;
+    case 'bottom': window.scrollTo(0, document.scrollingElement.scrollHeight); break;
+  }
+});
 const saved = remembered();
 if (saved?.receipt) receipt(saved.receipt);
 else if (saved?.pending) {
-  d = saved.pending;
+  // 이전 버전에서 제출 중이던 응답도 같은 접수 식별자로 재확인합니다.
+  d = {...d, ...saved.pending};
+  delete d.age;
   retryScreen('제출 중이던 응답이 있습니다. 아래 버튼을 누르면 저장 여부를 확인합니다.');
 } else render();
 </script></body></html>
